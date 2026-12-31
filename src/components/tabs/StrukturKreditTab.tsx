@@ -1,6 +1,11 @@
 import React from 'react';
 import { Info, PlusCircle, Trash2 } from 'lucide-react';
-import { MasterProduct, PaketProdukItem, TenorBungaRule } from '../../types/product';
+import {
+  MasterProduct,
+  PaketCustomerSegment,
+  PaketProdukItem,
+  TenorBungaRule,
+} from '../../types/product';
 import { SISTEM_PEMBAYARAN_OPTIONS, TENOR_OPTIONS } from '../../data/mockProducts';
 import {
   ChipMultiSelect,
@@ -38,12 +43,21 @@ export const StrukturKreditTab: React.FC<StrukturKreditTabProps> = ({
         paketList: [
           {
             id: `pkt-${Date.now()}`,
-            kodePaket: 'PKT-01',
-            namaPaket: 'Paket UMI 1',
-            plafon: 1888000,
+            kodePaket: '034',
+            namaPaket: 'New UMI (2.6 / 30)',
+            customerSegment: 'NEW',
+            plafon: 2541000,
+            danaCair: 2000000,
             tenor: 30,
-            bunga: 46.35,
-            angsuran: 88000,
+            bunga: 50.33,
+            angsuran: 98000,
+            utj: 210000,
+            tabunganPokok: 100000,
+            tabungan: 5000,
+            biayaAdmin: 210000,
+            biayaProvisi: 0,
+            biayaAsuransi: 21000,
+            flgAktif: true,
           },
         ],
       });
@@ -60,18 +74,27 @@ export const StrukturKreditTab: React.FC<StrukturKreditTabProps> = ({
   };
 
   const addPaket = () => {
-    const nextIdx = String(paketList.length + 1).padStart(2, '0');
+    const nextIdx = String(paketList.length + 1).padStart(3, '0');
     const last = paketList[paketList.length - 1];
     updateField('paketList', [
       ...paketList,
       {
         id: `pkt-${Date.now()}`,
-        kodePaket: `PKT-${nextIdx}`,
-        namaPaket: `Paket ${paketList.length + 1}`,
-        plafon: last ? last.plafon + 500000 : 2000000,
+        kodePaket: nextIdx,
+        namaPaket: `Paket UMI ${paketList.length + 1}`,
+        customerSegment: last ? last.customerSegment : 'NEW',
+        plafon: last ? last.plafon + 500000 : 2541000,
+        danaCair: last ? last.danaCair + 500000 : 2000000,
         tenor: last ? last.tenor : product.tenorUnit === 'MINGGU' ? 30 : 12,
-        bunga: last ? last.bunga : 2.5,
-        angsuran: last ? last.angsuran + 20000 : 100000,
+        bunga: last ? last.bunga : 49.36,
+        angsuran: last ? last.angsuran + 20000 : 98000,
+        utj: last ? last.utj : 210000,
+        tabunganPokok: last ? last.tabunganPokok : 100000,
+        tabungan: last ? last.tabungan : 5000,
+        biayaAdmin: last ? last.biayaAdmin : 210000,
+        biayaProvisi: last ? last.biayaProvisi : 0,
+        biayaAsuransi: last ? last.biayaAsuransi : 21000,
+        flgAktif: true,
       },
     ]);
   };
@@ -181,71 +204,126 @@ export const StrukturKreditTab: React.FC<StrukturKreditTabProps> = ({
         </div>
       </div>
 
-      {/* MODE A: PAKET PRODUK (UMI / Paket Tetap) */}
+      {/* MODE A: PAKET PRODUK (UMI / Paket Tetap selaras prm_master_paket CBS) */}
       {product.terdapatPaketProduk ? (
-        <div className="space-y-3 pt-1">
+        <div className="space-y-3.5 pt-1">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-[14px] font-semibold text-[#27272A]">
-                Daftar Paket Produk <span className="text-[#AD152E]">*</span>
+                Daftar Paket Produk (Selaras prm_master_paket CBS){' '}
+                <span className="text-[#AD152E]">*</span>
               </h3>
               <p className="text-[12px] text-[#71717A]">
-                Setiap baris merepresentasikan satu paket pinjaman siap pilih (mengacu pada master paket).
+                Setiap kartu merepresentasikan satu paket pinjaman siap pilih (Plafon, Dana Cair, UTJ, Tabungan, Biaya, dan Segmen NEW/RO).
               </p>
             </div>
           </div>
 
-          <div className="rounded-[14px] border border-[#E4E4E7] bg-white p-3.5 space-y-3 overflow-x-auto">
-            <div className="min-w-[820px] space-y-2.5">
-              <div className="grid grid-cols-[110px_1.2fr_1.1fr_90px_100px_1.1fr_40px] gap-2.5 bg-[#F4F4F5] rounded-[8px] px-3 py-2 text-[11px] font-semibold uppercase text-[#71717A]">
-                <span>KODE PAKET</span>
-                <span>NAMA PAKET</span>
-                <span>PLAFON</span>
-                <span>TENOR ({product.tenorUnit === 'MINGGU' ? 'MGG' : 'BLN'})</span>
-                <span>BUNGA</span>
-                <span>ANGSURAN</span>
-                <span />
-              </div>
+          <div className="space-y-3.5">
+            {paketList.map((pkt, idx) => (
+              <div
+                key={pkt.id}
+                className="rounded-[14px] border border-[#E4E4E7] bg-[#FAFAFA]/70 p-4 space-y-3"
+              >
+                {/* Header bar */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E4E4E7]/80">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-[12px] font-semibold text-[#27272A]">
+                      Paket #{idx + 1}
+                    </span>
+                    <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F9EBEE] text-[#AD152E]">
+                      {pkt.customerSegment ?? 'ALL'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <DarkCheckbox
+                      checked={pkt.flgAktif ?? true}
+                      onChange={(v) => updatePaket(pkt.id, { flgAktif: v })}
+                      label="Aktif"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => removePaket(pkt.id)}
+                      disabled={paketList.length <= 1}
+                      title="Hapus paket"
+                      className="w-8 h-8 rounded-[8px] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#AD152E] flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
 
-              {paketList.map((pkt) => (
-                <div
-                  key={pkt.id}
-                  className="grid grid-cols-[110px_1.2fr_1.1fr_90px_100px_1.1fr_40px] gap-2.5 items-center"
-                >
-                  <input
-                    type="text"
-                    value={pkt.kodePaket}
-                    onChange={(e) =>
-                      updatePaket(pkt.id, { kodePaket: e.target.value })
+                {/* Row 1: Identitas & Segmen */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <div className="rounded-[12px] border border-[#E4E4E7] bg-white px-3 py-1.5 focus-within:border-[#27272A]">
+                    <div className="text-[11px] text-[#71717A] leading-tight mb-0.5">
+                      Kode Paket
+                    </div>
+                    <input
+                      type="text"
+                      value={pkt.kodePaket}
+                      onChange={(e) =>
+                        updatePaket(pkt.id, { kodePaket: e.target.value })
+                      }
+                      placeholder="034"
+                      className="w-full bg-transparent text-[13px] text-[#27272A] focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-2 rounded-[12px] border border-[#E4E4E7] bg-white px-3 py-1.5 focus-within:border-[#27272A]">
+                    <div className="text-[11px] text-[#71717A] leading-tight mb-0.5">
+                      Nama Paket
+                    </div>
+                    <input
+                      type="text"
+                      value={pkt.namaPaket}
+                      onChange={(e) =>
+                        updatePaket(pkt.id, { namaPaket: e.target.value })
+                      }
+                      placeholder="New UMI (2.6 / 30)"
+                      className="w-full bg-transparent text-[13px] text-[#27272A] focus:outline-none"
+                    />
+                  </div>
+                  <CustomSelect
+                    label="Segmen Debitur"
+                    value={pkt.customerSegment ?? 'ALL'}
+                    onChange={(val) =>
+                      updatePaket(pkt.id, {
+                        customerSegment: val as PaketCustomerSegment,
+                      })
                     }
-                    placeholder="PKT-01"
-                    className="h-[44px] px-3 rounded-[12px] border border-[#E4E4E7] bg-white text-[13px] text-[#27272A] focus:outline-none focus:border-[#27272A]"
+                    options={[
+                      { value: 'NEW', label: 'NEW (Debitur Baru)' },
+                      { value: 'RO', label: 'RO (Repeat Order)' },
+                      { value: 'ALL', label: 'ALL (Semua)' },
+                    ]}
                   />
-                  <input
-                    type="text"
-                    value={pkt.namaPaket}
-                    onChange={(e) =>
-                      updatePaket(pkt.id, { namaPaket: e.target.value })
-                    }
-                    placeholder="Nama Paket"
-                    className="h-[44px] px-3 rounded-[12px] border border-[#E4E4E7] bg-white text-[13px] text-[#27272A] focus:outline-none focus:border-[#27272A]"
-                  />
+                </div>
+
+                {/* Row 2: Finansial Pokok */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                   <NumberStepperInput
-                    compact
+                    label="Plafon"
                     prefix="Rp"
                     value={pkt.plafon}
                     step={100000}
                     onChange={(v) => updatePaket(pkt.id, { plafon: v })}
                   />
                   <NumberStepperInput
-                    compact
+                    label="Dana Cair"
+                    prefix="Rp"
+                    value={pkt.danaCair ?? 0}
+                    step={100000}
+                    onChange={(v) => updatePaket(pkt.id, { danaCair: v })}
+                  />
+                  <NumberStepperInput
+                    label={`Tenor (${product.tenorUnit === 'MINGGU' ? 'Minggu' : 'Bulan'})`}
                     value={pkt.tenor}
                     step={1}
                     min={1}
                     onChange={(v) => updatePaket(pkt.id, { tenor: v })}
                   />
                   <NumberStepperInput
-                    compact
+                    label="Suku Bunga"
                     suffix="%"
                     value={pkt.bunga}
                     step={0.1}
@@ -253,33 +331,70 @@ export const StrukturKreditTab: React.FC<StrukturKreditTabProps> = ({
                     onChange={(v) => updatePaket(pkt.id, { bunga: v })}
                   />
                   <NumberStepperInput
-                    compact
+                    label="Angsuran"
                     prefix="Rp"
                     value={pkt.angsuran}
                     step={5000}
                     onChange={(v) => updatePaket(pkt.id, { angsuran: v })}
                   />
-                  <button
-                    type="button"
-                    onClick={() => removePaket(pkt.id)}
-                    disabled={paketList.length <= 1}
-                    title="Hapus paket"
-                    className="w-10 h-10 rounded-[10px] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#AD152E] flex items-center justify-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
                 </div>
-              ))}
 
-              <button
-                type="button"
-                onClick={addPaket}
-                className="w-full h-[38px] rounded-[10px] border border-dashed border-[#D4D4D8] hover:border-[#71717A] text-[#52525B] hover:text-[#27272A] text-[13px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <PlusCircle className="w-4 h-4" />
-                <span>Tambah Paket</span>
-              </button>
-            </div>
+                {/* Row 3: UTJ, Tabungan & Biaya Paket */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+                  <NumberStepperInput
+                    label="UTJ"
+                    prefix="Rp"
+                    value={pkt.utj ?? 0}
+                    step={10000}
+                    onChange={(v) => updatePaket(pkt.id, { utj: v })}
+                  />
+                  <NumberStepperInput
+                    label="Tabungan Pokok"
+                    prefix="Rp"
+                    value={pkt.tabunganPokok ?? 0}
+                    step={10000}
+                    onChange={(v) => updatePaket(pkt.id, { tabunganPokok: v })}
+                  />
+                  <NumberStepperInput
+                    label="Tabungan"
+                    prefix="Rp"
+                    value={pkt.tabungan ?? 0}
+                    step={5000}
+                    onChange={(v) => updatePaket(pkt.id, { tabungan: v })}
+                  />
+                  <NumberStepperInput
+                    label="Biaya Admin"
+                    prefix="Rp"
+                    value={pkt.biayaAdmin ?? 0}
+                    step={10000}
+                    onChange={(v) => updatePaket(pkt.id, { biayaAdmin: v })}
+                  />
+                  <NumberStepperInput
+                    label="Biaya Provisi"
+                    prefix="Rp"
+                    value={pkt.biayaProvisi ?? 0}
+                    step={10000}
+                    onChange={(v) => updatePaket(pkt.id, { biayaProvisi: v })}
+                  />
+                  <NumberStepperInput
+                    label="Biaya Asuransi"
+                    prefix="Rp"
+                    value={pkt.biayaAsuransi ?? 0}
+                    step={5000}
+                    onChange={(v) => updatePaket(pkt.id, { biayaAsuransi: v })}
+                  />
+                </div>
+              </div>
+            ))}
+
+            <button
+              type="button"
+              onClick={addPaket}
+              className="w-full h-[40px] rounded-[12px] border border-dashed border-[#D4D4D8] hover:border-[#71717A] text-[#52525B] hover:text-[#27272A] text-[13px] font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer bg-white"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>Tambah Paket Produk</span>
+            </button>
           </div>
 
           {errors.paketList && (

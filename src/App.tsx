@@ -22,7 +22,7 @@ import { StagingApprovalPage } from './components/staging/StagingApprovalPage';
 
 type ViewMode = 'list' | 'create' | 'edit';
 
-const STORAGE_KEY = 'top_backoffice_master_produk_v1';
+const STORAGE_KEY = 'top_backoffice_master_produk_v2';
 const SCORING_STORAGE_KEY = 'top_backoffice_skoring_parameter_v1';
 const STAGING_STORAGE_KEY = 'top_backoffice_staging_approval_v1';
 

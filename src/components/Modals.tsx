@@ -264,19 +264,29 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     {product.paketList.map((pkt) => (
                       <div
                         key={pkt.id}
-                        className="px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[12px]"
+                        className="px-3.5 py-2.5 flex flex-col gap-1 text-[12px]"
                       >
-                        <div>
-                          <span className="font-semibold text-[#27272A]">
-                            {pkt.kodePaket}
-                          </span>{' '}
-                          <span className="text-[#52525B]">· {pkt.namaPaket}</span>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-[#27272A]">
+                              {pkt.kodePaket}
+                            </span>
+                            <span className="text-[#52525B]">· {pkt.namaPaket}</span>
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F9EBEE] text-[#AD152E]">
+                              {pkt.customerSegment ?? 'ALL'}
+                            </span>
+                          </div>
+                          <div className="font-medium text-[#27272A] tabular-nums">
+                            Plafon {formatRupiah(pkt.plafon)} · Cair{' '}
+                            {formatRupiah(pkt.danaCair ?? 0)}
+                          </div>
                         </div>
-                        <div className="text-[#52525B] tabular-nums">
-                          {formatRupiah(pkt.plafon)} · {pkt.tenor}{' '}
-                          {product.tenorUnit === 'MINGGU' ? 'Mgg' : 'Bln'} ·{' '}
-                          {String(pkt.bunga).replace('.', ',')}% · Angsuran{' '}
-                          {formatRupiah(pkt.angsuran)}
+                        <div className="text-[11px] text-[#71717A] tabular-nums">
+                          {pkt.tenor} {product.tenorUnit === 'MINGGU' ? 'Mgg' : 'Bln'} ·
+                          Bunga {String(pkt.bunga).replace('.', ',')}% · Angsuran{' '}
+                          {formatRupiah(pkt.angsuran)} · UTJ {formatRupiah(pkt.utj ?? 0)} ·
+                          Admin {formatRupiah(pkt.biayaAdmin ?? 0)} · Asuransi{' '}
+                          {formatRupiah(pkt.biayaAsuransi ?? 0)}
                         </div>
                       </div>
                     ))}

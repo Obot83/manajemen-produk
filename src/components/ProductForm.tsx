@@ -83,11 +83,17 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           tabErrors.paketList = 'Tambahkan minimal satu paket produk.';
         } else {
           const invalidPaket = list.find(
-            (p) => !p.kodePaket.trim() || !p.namaPaket.trim() || p.plafon <= 0 || p.tenor <= 0
+            (p) =>
+              !p.kodePaket.trim() ||
+              !p.namaPaket.trim() ||
+              p.plafon <= 0 ||
+              p.tenor <= 0 ||
+              p.angsuran <= 0 ||
+              (p.danaCair ?? 0) >= p.plafon
           );
           if (invalidPaket) {
             tabErrors.paketList =
-              'Lengkapi Kode Paket, Nama Paket, Plafon (> Rp0), dan Tenor (> 0) pada setiap baris paket.';
+              'Lengkapi Kode, Nama, Plafon (> Dana Cair), Tenor (> 0), dan Angsuran (> Rp0) pada setiap paket.';
           }
         }
       } else {

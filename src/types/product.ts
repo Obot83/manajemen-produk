@@ -75,14 +75,25 @@ export interface AsuransiConfig {
   kebakaran: { enabled: boolean; unit: FeeUnit; value: number };
 }
 
+export type PaketCustomerSegment = 'NEW' | 'RO' | 'ALL';
+
 export interface PaketProdukItem {
   id: string;
   kodePaket: string;
   namaPaket: string;
+  customerSegment: PaketCustomerSegment;
   plafon: number;
+  danaCair: number;
   tenor: number;
   bunga: number;
   angsuran: number;
+  utj: number;
+  tabunganPokok: number;
+  tabungan: number;
+  biayaAdmin: number;
+  biayaProvisi: number;
+  biayaAsuransi: number;
+  flgAktif: boolean;
 }
 
 export interface MasterProduct {
